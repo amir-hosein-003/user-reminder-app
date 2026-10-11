@@ -1,98 +1,158 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import {
+  Text,
+  View,
+  StyleSheet,
+  ScrollView,
+  Pressable,
+  Alert,
+  ActivityIndicator,
+} from "react-native";
+import { colors } from "../../theme";
+import { Input } from "@/components/ui/Input";
+import { Controller, useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { AddUserFormFields, addUserSchema } from "@/lib/formValidation";
+import { useCreateUser } from "@/hooks/useCreateUser";
+import { useQueryClient } from "@tanstack/react-query";
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+export default function Index() {
+  const createUserMutation = useCreateUser();
+  const queryClient = useQueryClient();
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
+  const {
+    handleSubmit,
+    reset,
+    formState: { errors },
+    control,
+  } = useForm<AddUserFormFields>({
+    resolver: zodResolver(addUserSchema),
+    defaultValues: {
+      firstName: "",
+      lastName: "",
+      birthDate: "",
+      phone: "",
+      email: "",
+    },
+  });
+
+  const onSubmit = (data: AddUserFormFields) => {
+    console.log(data);
+    createUserMutation.mutate(data, {
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: ["users"] });
+        reset();
+      },
+    });
+  };
+
   return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
-}
-
-export default function HomeScreen() {
-  return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
-
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
-
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
+    <ScrollView style={styles.container}>
+      <Text style={styles.title}>افزودن کاربر جدید</Text>
+      <Controller
+        control={control}
+        name="firstName"
+        render={({ field: { onChange, onBlur, value } }) => (
+          <Input
+            onBlur={onBlur}
+            onChangeText={onChange}
+            value={value}
+            error={errors.firstName?.message}
+            label="نام"
+            placeholder="مثال: امیرحسین"
           />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
+        )}
+      />
+      <Controller
+        control={control}
+        name="lastName"
+        render={({ field: { onChange, onBlur, value } }) => (
+          <Input
+            onBlur={onBlur}
+            onChangeText={onChange}
+            value={value}
+            error={errors.lastName?.message}
+            label="نام خانوادگی"
+            placeholder="مثال: کنعانی"
           />
-        </ThemedView>
-
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+        )}
+      />
+      <Controller
+        control={control}
+        name="birthDate"
+        render={({ field: { onChange, onBlur, value } }) => (
+          <Input
+            onBlur={onBlur}
+            onChangeText={onChange}
+            value={value}
+            error={errors.birthDate?.message}
+            label="تاریخ تولد"
+            placeholder="مثال: 20-01-1382"
+            keyboardType="number-pad"
+          />
+        )}
+      />
+      <Controller
+        control={control}
+        name="phone"
+        render={({ field: { onChange, onBlur, value } }) => (
+          <Input
+            onBlur={onBlur}
+            onChangeText={onChange}
+            value={value}
+            error={errors.phone?.message}
+            label="شماره تماس"
+            placeholder="مثال: 09123456789"
+            keyboardType="phone-pad"
+          />
+        )}
+      />
+      <Controller
+        control={control}
+        name="email"
+        render={({ field: { onChange, onBlur, value } }) => (
+          <Input
+            onBlur={onBlur}
+            onChangeText={onChange}
+            value={value}
+            error={errors.email?.message}
+            label="ایمیل"
+            placeholder="مثال: example@gmail.com"
+          />
+        )}
+      />
+      <Pressable onPress={handleSubmit(onSubmit)} style={styles.submitBtn}>
+        {createUserMutation.isPending ? (
+          <ActivityIndicator size={"small"} color={colors.white} />
+        ) : (
+          <Text style={styles.btnText}>ثبت</Text>
+        )}
+      </Pressable>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
-  },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
-  },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
-  },
+  container: { padding: 16, paddingTop: 32 },
   title: {
-    textAlign: 'center',
+    fontSize: 24,
+    textAlign: "center",
+    fontFamily: "Peyda-SemiBold",
+    marginVertical: 16,
   },
-  code: {
-    textTransform: 'uppercase',
+  submitBtn: {
+    width: "100%",
+    height: 48,
+    backgroundColor: colors.primary,
+    padding: 4,
+    display: "flex",
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 8,
   },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
+  btnText: {
+    fontSize: 18,
+    fontFamily: "Peyda-Regular",
+    color: colors.white,
   },
 });
