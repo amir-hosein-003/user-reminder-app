@@ -1,56 +1,335 @@
-# Welcome to your Expo app 👋
+# User Reminder 📱
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A Persian-first mobile application built with **React Native and Expo** for managing users and creating scheduled reminder messages. The app provides a simple interface for registering users, scheduling reminders, tracking message delivery statuses, and receiving real-time updates.
 
-## Get started
+## ✨ Features
 
-1. Install dependencies
+### User Management
+- Register users with first name, last name, birth date, phone number, and email.
+- View the list of registered users.
+- Display user information in expandable cards.
+- View reminders associated with each user.
 
-   ```bash
-   npm install
-   ```
+### Reminder Management
+- Create scheduled reminders for individual users.
+- Enter reminder dates using the Jalali (Persian) calendar.
+- Specify the scheduled time and message content.
+- Cancel reminders that are still pending.
 
-2. Start the app
+### Real-Time Message Tracking
+- Receive message status updates through Socket.IO.
+- Automatically synchronize message statuses with the application state.
+- Display the following message statuses:
 
-   ```bash
-   npx expo start
-   ```
+| Status | Description |
+|---|---|
+| `PENDING` | Waiting to be sent |
+| `PROCESSING` | Currently being processed |
+| `SENT` | Successfully sent |
+| `FAILED` | Sending failed |
+| `CANCELLED` | Cancelled before sending |
 
-In the output, you'll find options to open the app in a
+### User Interface
+- Persian language support.
+- Right-to-left (RTL) layout.
+- Peyda Persian font family.
+- Native bottom tab navigation.
+- Expandable user cards.
+- Bottom sheet for creating reminders.
+- Support for Persian and Arabic numerals in date and time inputs.
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## 🛠 Tech Stack
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+| Technology | Purpose |
+|---|---|
+| React Native | Cross-platform mobile development |
+| Expo SDK 57 | Development and native app tooling |
+| TypeScript | Static typing |
+| Expo Router | File-based navigation |
+| TanStack Query | Server-state management and caching |
+| Axios | HTTP requests |
+| Socket.IO Client | Real-time communication |
+| React Hook Form | Form management |
+| Zod | Form validation |
+| Gorhom Bottom Sheet | Bottom sheet interactions |
+| React Native Reanimated | Animations |
+| Moment Jalaali | Jalali date handling |
+| Moment Timezone | Timezone handling |
 
-## Get a fresh project
+## 📁 Project Structure
 
-When you're ready, run:
-
-```bash
-npm run reset-project
+```text
+user-reminder-app/
+│
+├── assets/
+│   ├── fonts/
+│   │   └── Peyda/
+│   └── images/
+│
+├── src/
+│   ├── app/
+│   │   ├── _layout.tsx
+│   │   ├── index.tsx
+│   │   └── users.tsx
+│   │
+│   ├── components/
+│   │   ├── ui/
+│   │   │   ├── Input.tsx
+│   │   │   ├── bottom-sheet.tsx
+│   │   │   └── collapsible.tsx
+│   │   ├── query-provider.tsx
+│   │   ├── socket-provider.tsx
+│   │   └── userCard.tsx
+│   │
+│   ├── hooks/
+│   │   ├── useCancelMessage.tsx
+│   │   ├── useCreateMessage.tsx
+│   │   ├── useCreateUser.tsx
+│   │   ├── useGetUsers.tsx
+│   │   └── useMessageStatusSocket.ts
+│   │
+│   └── lib/
+│       ├── services/
+│       │   ├── messages-service.ts
+│       │   └── users-service.ts
+│       ├── axios.ts
+│       ├── socket.ts
+│       ├── types.ts
+│       ├── utils.ts
+│       ├── formValidation.ts
+│       └── reminderFormValidation.ts
+│
+├── app.json
+├── eas.json
+├── theme.ts
+├── package.json
+└── README.md
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+## 🚀 Getting Started
 
-### Other setup steps
+### Prerequisites
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+Make sure you have the following installed:
 
-## Learn more
+- Node.js
+- npm
+- Expo CLI (available through `npx`)
+- Android Studio (for Android emulator development)
+- Xcode (for local iOS development on macOS)
 
-To learn more about developing your project with Expo, look at the following resources:
+### 1. Clone the Repository
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```bash
+git clone git@github.com:amir-hosein-003/user-reminder-app.git
 
-## Join the community
+cd user-reminder-app
+```
 
-Join our community of developers creating universal apps.
+Alternatively, use the HTTPS repository URL:
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+```bash
+git clone https://github.com/amir-hosein-003/user-reminder-app.git
+```
+
+### 2. Install Dependencies
+
+```bash
+npm install
+```
+
+### 3. Configure Environment Variables
+
+Create a `.env` file in the project root:
+
+```env
+EXPO_PUBLIC_API_URL=YOUR_API_BASE_URL
+```
+
+Replace `YOUR_API_BASE_URL` with the URL of your backend API.
+
+For example:
+
+```env
+EXPO_PUBLIC_API_URL=http://192.168.1.100:3000
+```
+
+**Important:**
+- The API URL is used by both Axios and Socket.IO.
+- When testing on a physical device, use an IP address accessible from that device instead of `localhost`.
+- Make sure your backend server is running and accessible.
+- The `EXPO_PUBLIC_` prefix means this value is bundled into the client application. Never store secrets or private credentials in it.
+
+### 4. Start the Development Server
+
+```bash
+npx expo start
+```
+
+Run on Android:
+
+```bash
+npx expo start --android
+```
+
+Run on iOS:
+
+```bash
+npx expo start --ios
+```
+
+Run on Web:
+
+```bash
+npx expo start --web
+```
+
+## 🔌 Backend API Integration
+
+The mobile application communicates with a backend through HTTP requests and Socket.IO.
+
+### User Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/users` | Retrieve users and their associated messages |
+| `POST` | `/users` | Register a new user |
+
+Example user creation payload:
+
+```json
+{
+  "firstName": "Amir Hossein",
+  "lastName": "Kanani",
+  "birthDate": "1382-01-20",
+  "phone": "09123456789",
+  "email": "example@gmail.com"
+}
+```
+
+### Message Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `POST` | `/messages` | Create a scheduled reminder |
+| `GET` | `/messages/:userId` | Retrieve messages for a user |
+| `DELETE` | `/messages/:messageId` | Cancel a scheduled message |
+
+Example reminder creation payload:
+
+```json
+{
+  "userId": "USER_ID",
+  "scheduledAt": "2026-10-11T12:00:00.000Z",
+  "message": "Your scheduled reminder message"
+}
+```
+
+The `scheduledAt` value is an ISO 8601 timestamp.
+
+### Real-Time Events
+
+The application listens for the following Socket.IO event:
+
+```text
+messages:status-updated
+```
+
+Expected event payload:
+
+```json
+{
+  "messageId": "MESSAGE_ID",
+  "status": "SENT"
+}
+```
+
+Supported statuses:
+
+```text
+PENDING
+PROCESSING
+SENT
+FAILED
+CANCELLED
+```
+
+The backend is responsible for processing scheduled messages and publishing status updates.
+
+## 📱 Application Navigation
+
+The application currently contains two main tabs:
+
+**Home (خانه)**
+- Register new users.
+- Validate user information.
+- Submit user data to the backend.
+
+**Users (کاربران)**
+- View registered users.
+- Expand user cards to see their reminders.
+- Create new reminders using a bottom sheet.
+- Cancel pending reminders.
+- Track message delivery statuses in real time.
+
+## 🧪 Development & Quality Checks
+
+Run TypeScript checks:
+
+```bash
+npx tsc --noEmit
+```
+
+Run Expo lint:
+
+```bash
+npx expo lint
+```
+
+Check Expo project compatibility:
+
+```bash
+npx expo-doctor
+```
+
+## 📦 Production Builds
+
+This project includes EAS Build configuration.
+
+Install EAS CLI:
+
+```bash
+npm install -g eas-cli
+```
+
+Authenticate:
+
+```bash
+eas login
+```
+
+Build for Android:
+
+```bash
+eas build --platform android --profile production
+```
+
+Build for iOS:
+
+```bash
+eas build --platform ios --profile production
+```
+
+Build for both platforms:
+
+```bash
+eas build --platform all --profile production
+```
+
+## 🌐 Back-End
+
+GitHub: [amir-hosein-003/user-reminder-api](https://github.com/amir-hosein-003/user-reminder-api)
+
+## 📄 License
+
+This project is distributed under the license specified in the `LICENSE` file.
