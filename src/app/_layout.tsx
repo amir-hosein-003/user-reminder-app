@@ -19,6 +19,8 @@ export default function RootLayout() {
     "Peyda-Black": require("@/assets/fonts/Peyda/PeydaFaNum-Black.ttf"),
   });
 
+  if (!fontsLoaded) return null;
+
   return (
     <SocketProvider>
       <GestureHandlerRootView style={{ flex: 1 }}>
@@ -27,10 +29,12 @@ export default function RootLayout() {
             <NativeTabs
               backgroundColor={colors.background}
               indicatorColor={colors.activeTab}
-              labelStyle={{ selected: { color: colors.text } }}
+              labelStyle={{
+                fontFamily: "Peyda-SemiBold",
+              }}
             >
               <NativeTabs.Trigger name="index">
-                <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
+                <NativeTabs.Trigger.Label>خانه</NativeTabs.Trigger.Label>
                 <NativeTabs.Trigger.Icon
                   src={require("@/assets/images/tabIcons/home-2.png")}
                   renderingMode="template"
@@ -38,7 +42,7 @@ export default function RootLayout() {
               </NativeTabs.Trigger>
 
               <NativeTabs.Trigger name="users">
-                <NativeTabs.Trigger.Label>Users</NativeTabs.Trigger.Label>
+                <NativeTabs.Trigger.Label>کاربران</NativeTabs.Trigger.Label>
                 <NativeTabs.Trigger.Icon
                   src={require("@/assets/images/tabIcons/user.png")}
                   renderingMode="template"

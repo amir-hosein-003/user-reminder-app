@@ -5,6 +5,7 @@ import {
   StyleSheet,
   ActivityIndicator,
   Pressable,
+  Dimensions,
 } from "react-native";
 import React, { useCallback, useRef, useState } from "react";
 import { useGetUsers } from "@/hooks/useGetUsers";
@@ -26,6 +27,8 @@ import { User } from "@/lib/types";
 import { useQueryClient } from "@tanstack/react-query";
 import { useMessageStatusSocket } from "@/hooks/useMessageStatusSocket";
 
+const { height: screenHeight } = Dimensions.get("window");
+
 const users = () => {
   const [userId, setUserId] = useState<string>("");
   const sheetRef = useRef<BottomSheet>(null);
@@ -36,9 +39,9 @@ const users = () => {
   const createMessageMutation = useCreateMessage();
   useMessageStatusSocket();
 
-  const openSheet = useCallback((index: number, userId: string) => {
+  const openSheet = useCallback((userId: string) => {
     setUserId(userId);
-    sheetRef.current?.snapToIndex(index);
+    sheetRef.current?.expand();
   }, []);
 
   const {
@@ -91,7 +94,13 @@ const users = () => {
 
   return (
     <ScrollView style={{ flex: 1 }}>
-      <View style={{ padding: 16, paddingTop: 32 }}>
+      <View
+        style={{
+          flex: 1,
+          padding: 16,
+          paddingTop: 32,
+        }}
+      >
         <Text style={styles.title}>لیست کاربران</Text>
         {isLoading ? (
           <View style={styles.loading}>
@@ -102,9 +111,11 @@ const users = () => {
             <Text style={styles.emptyText}>کاربری وجود ندارد.</Text>
           </View>
         ) : (
-          data.map((user: User, index: number) => (
-            <UserCard user={user} openSheet={openSheet} key={index} />
-          ))
+          <View style={{ height: screenHeight - 150 }}>
+            {data.map((user: User, index: number) => (
+              <UserCard user={user} openSheet={openSheet} key={index} />
+            ))}
+          </View>
         )}
       </View>
 

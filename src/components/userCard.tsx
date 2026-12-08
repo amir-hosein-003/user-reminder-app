@@ -16,7 +16,7 @@ import { useQueryClient } from "@tanstack/react-query";
 
 interface UserCardProps {
   user: User;
-  openSheet: (index: number, userId: string) => void;
+  openSheet: (userId: string) => void;
 }
 
 const UserCard = ({ user, openSheet }: UserCardProps) => {
@@ -36,7 +36,7 @@ const UserCard = ({ user, openSheet }: UserCardProps) => {
         </View>
         <Pressable
           style={styles.userCardBtn}
-          onPress={() => openSheet(1, user.id)}
+          onPress={() => openSheet(user.id)}
         >
           <Text
             style={{
@@ -224,7 +224,6 @@ const styles = StyleSheet.create({
   messageCardText: {
     textAlign: "right",
     fontFamily: "Peyda-Regular",
-    // backgroundColor: colors.primary,
     width: 215,
   },
   messageCardDate: {
